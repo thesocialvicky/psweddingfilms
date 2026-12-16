@@ -1264,3 +1264,13 @@ img { filter: var(--photo-tone); }
 
 /* v6.15: anchors to a film from the couples cards */
 .film { scroll-margin-top: 96px; }
+
+/* v6.16: Why couples choose us */
+.why { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); margin: 0 0 clamp(40px, 5vw, 64px); }
+.why li { display: grid; gap: 8px; align-content: start; padding: 26px 24px 28px; border-radius: var(--r); background: rgba(255, 255, 255, .72); border: 1px solid var(--line); border-top: 3px solid var(--accent); }
+.why b { font: 600 var(--h3)/1.25 var(--head); color: var(--ink); }
+.why li > span { color: var(--muted); font-weight: 300; line-height: 1.55; }
+.why-sub { font: 600 var(--h3)/1.3 var(--head); margin: 0 0 18px; }
+.section--why .why { margin-bottom: 0; }
+@media (max-width: 960px) { .why { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .why { gap: 12px; } .why li { padding: 20px 18px 22px; } }
