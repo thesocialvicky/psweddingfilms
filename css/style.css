@@ -1237,3 +1237,24 @@ img { filter: var(--photo-tone); }
 /* every icon gets a size, so none can stretch a row (zero specificity: other rules win) */
 :where(svg.ico) { width: 1.1em; height: 1.1em; flex: none; }
 .text-link .ico { width: 16px; height: 16px; }
+
+/* v6.14: "Couples who trusted us" (shown until couples OK their reviews) */
+.rv--solo { grid-template-columns: 1fr; }
+.rv-rail--couples { margin-top: 0; grid-auto-columns: calc((100% - var(--gap) * 3) / 4); }
+.cp-card { display: flex; flex-direction: column; gap: 14px; scroll-snap-align: start; color: var(--ink); }
+.cp-card__img { display: block; position: relative; aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; background: var(--sand); }
+.cp-card__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.cp-card:hover .cp-card__img img { transform: scale(1.04); }
+.cp-card__txt b { display: block; font: 500 1.05rem/1.3 var(--head); }
+.cp-card__txt span { display: block; margin-top: 4px; font-size: .85rem; color: var(--muted); }
+.rv-grid--couples { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 960px) {
+  .rv-rail--couples { grid-auto-columns: calc((100% - var(--gap)) / 2); }
+  .rv-grid--couples { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 600px) {
+  .rv-rail.rv-rail--couples { grid-auto-columns: 62%; }
+  .rv-grid--couples { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .cp-card { gap: 10px; }
+  .cp-card__txt b { font-size: .95rem; }
+}

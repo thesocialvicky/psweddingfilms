@@ -90,22 +90,29 @@ const SITE = {
   homeFilms: ["deniela-ankit", "diljeet-gurpreet", "pw02", "nikhil-neha", "pw01", "manpreet-harpreet"],
 
 
-  // Reviews. Paste real Google reviews here, word for word, with each couple's OK.
-  // The first one is shown big. photo is optional (a picture from the images folder).
-  // While any review says sample: true, a note on the page says they are samples.
+  // Reviews. Each one shows on the site only when its couple has said yes:
+  // after the couple OKs their words, change ok: false to ok: true.
+  // photo = a picture of that same couple from the images folder.
+  // Until at least one review has ok: true, the reviews section shows
+  // "Couples who trusted us": real photos of the couples, linking to their films.
+  showRating: false,                 // turn on once the rating above is your real Google rating
   reviews: [
-    { names: "Couple's names", place: "City", when: "Month 2026", stars: 5, photo: "images/h17-sm.webp", sample: true,
-      text: "Paste your best Google review here, word for word. Longer reviews look best in this big slot, so pick the one that tells the whole story of the day." },
-    { names: "Couple's names", place: "City", when: "Month 2026", stars: 5, sample: true,
-      text: "Paste a second real review here. Two or three sentences fit best." },
-    { names: "Couple's names", place: "City", when: "Month 2026", stars: 5, sample: true,
-      text: "Paste a third real review here, with the couple's names and city below." },
-    { names: "Couple's names", place: "City", when: "Month 2026", stars: 5, sample: true,
-      text: "Paste a fourth real review here. Reviews that mention the team, the film or the album help most." },
-    { names: "Couple's names", place: "City", when: "Month 2026", stars: 5, sample: true,
-      text: "Paste a fifth real review here. Keep the couple's own words, even the small mistakes." },
-    { names: "Couple's names", place: "City", when: "Month 2026", stars: 5, sample: true,
-      text: "Paste a sixth real review here. Add as many as you like; the list grows by itself." }
+    { names: "Deniela & Ankit", stars: 5, photo: "images/film-deniela-ankit-sm.webp", ok: false,
+      text: "We are so happy with the work of PS Wedding Films. They captured our wedding moments so beautifully. Every picture has a different emotion, and looking at them takes us back to our special day. Really thankful to the entire team!" },
+    { names: "Diljeet & Gurpreet", stars: 5, photo: "images/film-diljeet-gurpreet-sm.webp", ok: false,
+      text: "The best part was how naturally they captured everything. We didn't even realise when some of the best moments were being photographed. The candid pictures are our favourites. Thank you for making our memories so special!" },
+    { names: "Nikhil & Neha", place: "Bhilai", stars: 5, photo: "images/film-nikhil-neha-sm.webp", ok: false,
+      text: "Very professional team with a creative approach. From coordination to photography, everything was handled smoothly. They paid attention to details and delivered beautiful pictures. Happy with the overall experience." },
+    { names: "Manpreet & Harpreet", stars: 5, photo: "images/film-manpreet-harpreet-sm.webp", ok: false,
+      text: "Our entire family loved the photographs! They captured not just the bride and groom but also beautiful moments with our relatives and friends. These pictures will always be special to us. Great work by PS Wedding Films." },
+    { names: "Gaurav & Swati", stars: 5, photo: "images/pw-gaurav-swati-sm.webp", ok: false,
+      text: "Beautiful photography and a very supportive team. They made the entire experience comfortable and enjoyable. Loved the final pictures. Highly recommended!" },
+    { names: "Vishal & Palak", stars: 5, photo: "images/pw-vishal-palak-sm.webp", ok: false,
+      text: "As a bride, I was initially nervous about posing, but the photographers made me feel so comfortable. They guided me patiently and captured some really beautiful portraits. I absolutely love how everything turned out!" },
+    { names: "Yuvnika & Dishant", stars: 5, photo: "images/pw-yuvnika-dishant-sm.webp", ok: false,
+      text: "Our wedding was a busy day, but the photography team managed everything really well. They were cooperative and knew how to capture the important moments without disturbing the celebrations. Very happy with their work." },
+    { names: "Payal", stars: 5, photo: "images/film-payal-sm.webp", ok: false,
+      text: "Loved their photography style! The compositions, colours, candid moments, and overall presentation were impressive. You can see the effort and creativity behind every photograph. Would happily recommend them." }
   ]
 };
 
@@ -311,21 +318,49 @@ function who(r) {
 function reviewCard(r) {
   return `<figure class="rv-card">${stars(r.stars)}<blockquote>${esc(r.text)}</blockquote>${who(r)}</figure>`;
 }
+function coupleCard(f) {
+  const img = f.poster.replace(/\.webp$/, "-sm.webp");
+  return `<a class="cp-card" href="films.html"><span class="cp-card__img"><img src="${esc(img)}" alt="${esc(f.couple)}" loading="lazy"></span><span class="cp-card__txt"><b>${esc(f.couple)}</b><span>${esc(f.kind)}</span></span></a>`;
+}
 function buildReviews() {
-  const anySample = SITE.reviews.some((r) => r.sample);
-  $$("[data-sample-note]").forEach((n) => { n.hidden = !anySample; });
-  const [first, ...rest] = SITE.reviews;
-
-  const feature = $("#rv-feature");
-  if (feature && first) {
-    feature.innerHTML = `
-      ${first.photo ? `<div class="rv-feature__media"><img src="${esc(first.photo)}" alt="" loading="lazy"></div>` : ""}
-      <figure class="rv-feature__body">${stars(first.stars)}<blockquote>${esc(first.text)}</blockquote>${who({ ...first, photo: "" })}</figure>`;
-    if (!first.photo) feature.style.gridTemplateColumns = "1fr";
+  $$("[data-sample-note]").forEach((n) => { n.hidden = true; });
+  const shown = SITE.reviews.filter((r) => r.ok);
+  if (!SITE.showRating || !shown.length) {
+    $$(".rv-score").forEach((n) => { n.hidden = true; });
+    $$(".rv").forEach((n) => n.classList.add("rv--solo"));
   }
+  const feature = $("#rv-feature");
   const rail = $("#rv-rail");
+  const grid = $("#rv-grid");
+
+  if (!shown.length) {
+    // No approved reviews yet: show the real couples instead, never made-up words.
+    const couples = SITE.films.filter((f) => f.poster && f.id !== "lipdub" && /&|'s wedding/.test(f.couple));
+    if (feature) {
+      const box = feature.closest(".rv"), sec = feature.closest("section");
+      if (box) box.hidden = true;
+      if (sec && !sec.querySelector("#rv-rail")) sec.hidden = true;
+    }
+    $$(".rv-nav .text-link").forEach((a) => { if (/reviews/i.test(a.textContent)) a.firstChild.textContent = "See all couples "; });
+    if (rail) { rail.innerHTML = couples.map(coupleCard).join(""); rail.classList.add("rv-rail--couples"); }
+    if (grid) {
+      grid.innerHTML = couples.map(coupleCard).join("");
+      grid.classList.add("rv-grid--couples");
+      const t = $("#rv-grid-title"); if (t) t.textContent = "Couples who trusted us.";
+    }
+  } else {
+    const [first, ...rest] = shown;
+    if (feature && first) {
+      feature.innerHTML = `
+        ${first.photo ? `<div class="rv-feature__media"><img src="${esc(first.photo)}" alt="${esc(first.names)}" loading="lazy"></div>` : ""}
+        <figure class="rv-feature__body">${stars(first.stars)}<blockquote>${esc(first.text)}</blockquote>${who({ ...first, photo: "" })}</figure>`;
+      if (!first.photo) feature.style.gridTemplateColumns = "1fr";
+    }
+    if (rail) rail.innerHTML = rest.map(reviewCard).join("");
+    if (grid) grid.innerHTML = shown.map(reviewCard).join("");
+  }
+
   if (rail) {
-    rail.innerHTML = rest.map(reviewCard).join("");
     const prev = $("#rv-prev"), next = $("#rv-next");
     const step = () => (rail.firstElementChild ? rail.firstElementChild.getBoundingClientRect().width + 20 : 300);
     const sync = () => {
@@ -339,8 +374,6 @@ function buildReviews() {
     window.addEventListener("resize", sync);
     sync();
   }
-  const grid = $("#rv-grid");
-  if (grid) grid.innerHTML = SITE.reviews.map(reviewCard).join("");
 }
 
 /* ---------- Home hero: crossfading stills ---------- */
