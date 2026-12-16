@@ -1225,3 +1225,15 @@ em.hl { font-weight: 500; font-size: 1.16em; }
 img { filter: var(--photo-tone); }
 .film--reel .film__bg { filter: blur(22px) saturate(1.1) brightness(.7) sepia(.05); }
 .modal__poster { filter: brightness(.55) sepia(.05); }
+
+/* v6.13: service area chips, phone fix (the pin had no size, so it stretched the row) */
+.places { align-items: center; }
+.places li { display: inline-flex; align-items: center; gap: 8px; line-height: 1.2; }
+.places li .ico { width: 18px; height: 18px; flex: none; }
+@media (max-width: 600px) {
+  .places { gap: 8px; }
+  .places li { padding: 10px 16px; font-size: .9rem; }
+}
+/* every icon gets a size, so none can stretch a row (zero specificity: other rules win) */
+:where(svg.ico) { width: 1.1em; height: 1.1em; flex: none; }
+.text-link .ico { width: 16px; height: 16px; }
