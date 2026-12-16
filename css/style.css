@@ -1258,3 +1258,6 @@ img { filter: var(--photo-tone); }
   .cp-card { gap: 10px; }
   .cp-card__txt b { font-size: .95rem; }
 }
+
+/* the hidden attribute always wins over display rules */
+[hidden] { display: none !important; }
