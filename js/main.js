@@ -155,7 +155,7 @@ function filmCard(f, big, n) {
     ? `<img class="film__bg" src="${esc(poster)}" alt="" loading="lazy"><img class="film__img film__img--tall" src="${esc(poster)}" alt="" loading="lazy">`
     : `<img class="film__img" src="${esc(f.vertical ? poster : (SMALL_OK.has(small) ? small : poster))}" alt="" loading="lazy"${f.pos ? ` style="object-position:${esc(f.pos)}"` : ""}>`;
   return `
-  <article class="film${f.vertical ? " film--reel" : ""}${big ? " film--feature reveal-img" : " reveal"}" data-type="${esc(f.type || "")}"${delay}>
+  <article id="film-${esc(f.id)}" class="film${f.vertical ? " film--reel" : ""}${big ? " film--feature reveal-img" : " reveal"}" data-type="${esc(f.type || "")}"${delay}>
     <button class="film__btn" type="button" data-video="${esc(f.id)}" aria-label="Play ${esc(f.couple)}">
       ${img}
       <span class="film__play">${playIcon}</span>
@@ -282,6 +282,10 @@ function buildFilms() {
   const all = $("#films-all");
   if (all) {
     all.innerHTML = SITE.films.map((f, n) => filmCard(f, n === 0, n)).join("");
+    if (/^#film-/.test(location.hash)) {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) { target.classList.add("is-in"); requestAnimationFrame(() => target.scrollIntoView({ block: "start" })); }
+    }
     const chips = $("#film-chips");
     if (chips) {
       $$("[data-count]", chips).forEach((s) => {
@@ -320,7 +324,9 @@ function reviewCard(r) {
 }
 function coupleCard(f) {
   const img = f.poster.replace(/\.webp$/, "-sm.webp");
-  return `<a class="cp-card" href="films.html"><span class="cp-card__img"><img src="${esc(img)}" alt="${esc(f.couple)}" loading="lazy"></span><span class="cp-card__txt"><b>${esc(f.couple)}</b><span>${esc(f.kind)}</span></span></a>`;
+  const meta = [f.kind, f.place].filter(Boolean).join(" · ");
+  const alt = `${f.couple}, ${f.kind.toLowerCase()} by PS Wedding Films${f.place ? ", " + f.place : ""}`;
+  return `<a class="cp-card" href="films.html#film-${esc(f.id)}" aria-label="${esc(f.couple)}, watch the ${esc(f.kind.toLowerCase())}"><span class="cp-card__img"><img src="${esc(img)}" alt="${esc(alt)}" loading="lazy"></span><span class="cp-card__txt"><b>${esc(f.couple)}</b><span>${esc(meta)}</span></span></a>`;
 }
 function buildReviews() {
   $$("[data-sample-note]").forEach((n) => { n.hidden = true; });

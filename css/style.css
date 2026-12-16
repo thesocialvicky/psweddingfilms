@@ -1261,3 +1261,6 @@ img { filter: var(--photo-tone); }
 
 /* the hidden attribute always wins over display rules */
 [hidden] { display: none !important; }
+
+/* v6.15: anchors to a film from the couples cards */
+.film { scroll-margin-top: 96px; }
